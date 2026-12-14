@@ -17,3 +17,5 @@ Result: read-only GETs only (no POSTs, no ssh). See working/inventory-reachy-min
 Ronald: "yes, I set it up from the app after the update. Can you see our very old internal Telegram app we had on it, so I could trigger emotes and take photos through it?"
 
 Ronald: "OK, we also have this page on the Reachy software, not sure if that's helpful here: https://huggingface.co/blog/local-reachy-mini-conversation And there is a Disney Infinity base station plugged into a usb hub on the Reachy, can you see it on your USB device tree and install the drivers to talk to it and light its LEDs up?"
+
+Ronald: "Ask Dendrite Ops to install an ssh key on the robot; I'll give them the password." (sent to Ops 2026-12-14, ref 2cf3ff9f)
