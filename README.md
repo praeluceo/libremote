@@ -22,3 +22,7 @@ Early. So far:
 
 The Reachy Mini's REST API on port 8000 has no login: anyone on your LAN can move the motors, run apps and update the
 software. Keep it off the open internet.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

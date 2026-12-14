@@ -25,3 +25,5 @@ Ronald: "Ask Dendrite Ops to install an ssh key on the robot; I'll give them the
 Ronald: "we can create a praeluceo github repository to track libremote, and it can be public so others who want to modify their reachy mini can follow along or fork it"
 
 Result: the existing praeluceo/libremote was made public, with a public README, description and topics. No license yet (Ronald to choose).
+
+Ronald: "Use the MIT license." (2026-12-14)
