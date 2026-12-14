@@ -11,3 +11,9 @@ Ronald: "I also need a personal project for Libremote please, it should have a p
 Ronald: "Good evening, and welcome to our new Reachy Mini project! It's going to be open source, so Libre, is also a an audio bookshelf of a sort, so Lbre fits there too. It's a \"remote\" for interactive use so libremote works for that. And finally, the Reachy Mini is a higly interactive \"emotive\" AI robotic tool, so \"emote\" works for that too. I was pleased with the naming. First, can you \"reach\" the Reachy on the network and inventory it briefly?"
 
 Result: read-only GETs only (no POSTs, no ssh). See working/inventory-reachy-mini-on-network/CONTEXT.md.
+
+## 2026-12-14 PT
+
+Ronald: "yes, I set it up from the app after the update. Can you see our very old internal Telegram app we had on it, so I could trigger emotes and take photos through it?"
+
+Ronald: "OK, we also have this page on the Reachy software, not sure if that's helpful here: https://huggingface.co/blog/local-reachy-mini-conversation And there is a Disney Infinity base station plugged into a usb hub on the Reachy, can you see it on your USB device tree and install the drivers to talk to it and light its LEDs up?"
