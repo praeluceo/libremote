@@ -14,6 +14,7 @@ python3 infinity_base.py fade all 00ffcc
 python3 infinity_base.py flash center yellow
 python3 infinity_base.py off
 python3 infinity_base.py demo
+python3 infinity_base.py tags        # which pad, slot and UID for each tag on the base
 ```
 
 The base answers each command with a packet starting `aa`, echoing the sequence number (checked on the robot, 2026-12-15).

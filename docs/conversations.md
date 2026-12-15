@@ -31,3 +31,7 @@ Ronald: "Use the MIT license." (2026-12-14)
 ## 2026-12-15
 
 Dendrite Ops installed an ssh key (user pollen, alias reachy-mini). Ronald's request from 2026-12-14 carried out: found the base at 0e6f:0129 on hidraw1, added a udev rule for plugdev access, wrote infinity-base/infinity_base.py and lit the pads.
+
+Ronald: "I see the LEDs on the base, so that's awesome. Yes, the 256GB SSD is plugged into the hub as a test for now, I don't know if it or something like it will be permanent. For now, since this is all early dev work, we'll leave ssh as-is. I sat an NFC tag on one of the portal readers, can you see it?"
+
+Result: added a `tags` command; the base reports one tag on the right pad, UID 04b12d01263e03.
