@@ -27,3 +27,7 @@ Ronald: "we can create a praeluceo github repository to track libremote, and it 
 Result: the existing praeluceo/libremote was made public, with a public README, description and topics. No license yet (Ronald to choose).
 
 Ronald: "Use the MIT license." (2026-12-14)
+
+## 2026-12-15
+
+Dendrite Ops installed an ssh key (user pollen, alias reachy-mini). Ronald's request from 2026-12-14 carried out: found the base at 0e6f:0129 on hidraw1, added a udev rule for plugdev access, wrote infinity-base/infinity_base.py and lit the pads.

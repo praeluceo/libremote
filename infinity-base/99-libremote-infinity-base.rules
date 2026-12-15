@@ -1,0 +1,3 @@
+# Let users in group plugdev talk to a Disney Infinity base (PDP/Logic3, 0e6f:0129) through hidraw.
+# No driver is needed: the kernel's usbhid driver already binds it.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="0129", MODE="0660", GROUP="plugdev"
