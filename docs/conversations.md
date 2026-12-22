@@ -53,3 +53,11 @@ Ronald: "Check that the installed apps don't depend on the uv cache on the robot
 Ronald: "was the package cache something we pushed to it? Is it the result of compiling on the Reachy? If so, let's practice better hygiene so we build on one of our worker containers, and push finished collateral to the robot."
 
 Result: cache cleared, apps unchanged. It came from the robot's own app installer, not from this project. Rule adopted: build off the robot, push finished artifacts.
+
+Ronald: "The colors lit up as I swapped each tag pretty well! We can improve the flow later, but this is great visual feedback. So we have 3 platforms, and all 3 light up, are there any other LEDs we can use on the device? And that's some pretty tight space for what's supposed to be a programmable robot. That's frustrating, yes, if there is nvidia-only software, we should drop it, does the Reachy have any sort of AI hat or any hardware acceleration beyond the Pi that could even be used other than the CPU?"
+
+Ronald: "the Infinity base only has LEDs under each of its 3 readers, correct?"
+
+Ronald: "the audio board is likely not visible from the exterior of the robot unfortunately"
+
+Result: PyTorch swapped for its CPU-only build and the NVIDIA packages removed, freeing about 3.6 GB. The robot is a Raspberry Pi CM4 with no AI accelerator.

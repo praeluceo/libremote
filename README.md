@@ -31,3 +31,7 @@ MIT. See [LICENSE](LICENSE).
 
 Do not build on the robot: its disk is small (14 GB). Build elsewhere for Linux aarch64 and copy the finished files over.
 If you must install Python packages on it, use `uv pip install --no-cache`.
+
+The robot is a Raspberry Pi CM4 (4 GB RAM) with no AI accelerator, but its app environment may contain about 3.4 GB of
+NVIDIA libraries that came with the default PyTorch build. Replacing torch, torchvision and torchaudio with the same
+versions from `https://download.pytorch.org/whl/cpu` and uninstalling `nvidia-*`, `cuda-*` and `triton` gets that back.
