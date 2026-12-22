@@ -35,3 +35,9 @@ Dendrite Ops installed an ssh key (user pollen, alias reachy-mini). Ronald's req
 Ronald: "I see the LEDs on the base, so that's awesome. Yes, the 256GB SSD is plugged into the hub as a test for now, I don't know if it or something like it will be permanent. For now, since this is all early dev work, we'll leave ssh as-is. I sat an NFC tag on one of the portal readers, can you see it?"
 
 Result: added a `tags` command; the base reports one tag on the right pad, UID 04b12d01263e03.
+
+## 2026-12-22
+
+Ronald: "can the Reachy see the 3 tags on the Infinity stand now?"
+
+Result: yes after a fix. The tag list is byte pairs (pad<<4|index, flags) and the base needs ~1.5 s after activation to detect tags; the first version read only one.

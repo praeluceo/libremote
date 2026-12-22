@@ -45,10 +45,12 @@ class Base:
 
     def tags(self):
         """Return [(pad, index, uid_hex)] for every tag on the base."""
+        time.sleep(1.5)  # after activation the base needs a moment to detect every tag
         self.send(0xA1)
         listing = self.reply(self.seq) or b""
         found = []
-        for b in listing:
+        # The listing is byte pairs: (pad << 4 | index, flags).
+        for b in listing[0::2]:
             if b & 0xF0:
                 pad, idx = b >> 4, b & 0x0F
                 self.send(0xB4, bytes([idx]))
