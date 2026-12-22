@@ -5,6 +5,7 @@
   known tag       its pad goes full blue, a blue chase runs round the base, then the pad turns green
   never-seen tag  all pads swell gold, a faster gold chase runs, then the pad turns green
   tag removed     its pad goes red, a red chase runs the other way, then everything settles
+  phone or card    its pad glows soft violet; nothing is logged, because its ID is random on every read
 
 A pad stays green while its tag is on it. The pad turns green only after act() has succeeded.
 Each change is an intent: one JSON line on stdout, and a call to act(). Extend act() to do more than log.
@@ -20,7 +21,10 @@ from infinity_base import Base, find_device
 DB = os.environ.get("LIBREMOTE_DB", os.path.expanduser("~/libremote/data/tags.db"))
 TEAL, BLUE, GOLD = (0, 70, 60), (0, 0, 255), (255, 170, 0)  # perceptual values; gamma is applied on output
 GREEN, RED = (0, 255, 0), (255, 0, 0)
+VIOLET = (110, 0, 150)
 GAMMA = 2.2
+GONE_AFTER = 1.2  # seconds; the base loses sight of a resting tag for about 0.7 s now and then
+MAX_QUEUE = 3     # more waiting effects than this are skipped, so the lights never lag far behind
 RING = [2, 1, 3]  # left, centre, right: the forward direction of a chase
 NAMES = {1: "center", 2: "left", 3: "right"}
 FRAME = 0.025     # seconds per frame while something is fading
@@ -32,6 +36,11 @@ CREATE TABLE IF NOT EXISTS reads (id INTEGER PRIMARY KEY, uid TEXT NOT NULL REFE
     pad TEXT NOT NULL, placed_at TEXT NOT NULL, removed_at TEXT);
 CREATE INDEX IF NOT EXISTS reads_uid ON reads(uid);
 """
+
+
+def is_random(uid):
+    """Phones and some cards make up a new 4-byte ID, starting 08, for each read (ISO 14443-3)."""
+    return uid.startswith("08") and uid.endswith("000000")
 
 
 def connect():
@@ -121,9 +130,10 @@ class Lights:
     def __init__(self, link):
         self.link = link
         self.now = {p: (0.0, 0.0, 0.0) for p in RING}
-        self.fades, self.sent = {}, {}
+        self.fades, self.sent, self.target = {}, {}, {}
 
     def fade(self, pad, colour, seconds):
+        self.target[pad] = colour
         self.fades[pad] = (self.now[pad], colour, time.monotonic(), seconds)
 
     def frame(self):
@@ -145,6 +155,7 @@ class Watcher:
         self.link, self.lights = link, Lights(link)
         self.present = open_reads()   # so a restart does not log tags that never moved
         self.green = {p for p, _ in self.present}
+        self.guests = {}              # pad -> when a phone or random-ID card was last read there
         self.missing = {}             # (pad, uid) -> when it was first missing
         self.queue, self.effect, self.wake = collections.deque(), None, 0.0
         self.next_scan = 0.0
@@ -152,7 +163,7 @@ class Watcher:
         self.running = True
 
     def rest(self, pad):
-        return GREEN if pad in self.green else TEAL
+        return GREEN if pad in self.green else VIOLET if pad in self.guests else TEAL
 
     def intent(self, kind, pad, uid):
         at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds")
@@ -161,7 +172,25 @@ class Watcher:
             intent["new"] = not is_known(uid)
         print(json.dumps(intent), flush=True)
         job = self.pool.submit(act, intent)
-        self.queue.append(self.placed(pad, intent["new"], job) if kind == "tag_placed" else self.removed(pad, job))
+        self.queue.append((kind, pad, intent.get("new"), job))
+
+    def next_effect(self):
+        if len(self.queue) > MAX_QUEUE:
+            skipped = list(self.queue)
+            self.queue.clear()
+            return self.catch_up(skipped)
+        kind, pad, new, job = self.queue.popleft()
+        return self.placed(pad, new, job) if kind == "tag_placed" else self.removed(pad, job)
+
+    def check_guests(self, pads, now):
+        for pad in pads:
+            if pad not in self.guests:
+                print(json.dumps({"intent": "device_placed", "pad": NAMES[pad]}), flush=True)
+            self.guests[pad] = now
+        for pad, seen in list(self.guests.items()):
+            if now - seen >= GONE_AFTER:
+                del self.guests[pad]
+                print(json.dumps({"intent": "device_removed", "pad": NAMES[pad]}), flush=True)
 
     def check_tags(self):
         now = time.monotonic()
@@ -170,17 +199,20 @@ class Watcher:
         if found is None:
             self.next_scan = now + 0.1
             return
+        self.check_guests({p for p, uid in found if is_random(uid)}, now)
+        found = {k for k in found if not is_random(k[1])}
         for key in sorted(found - self.present):
             self.present.add(key)
             self.intent("tag_placed", *key)
         self.missing = {k: self.missing.get(k, now) for k in self.present - found}
         for key, since in list(self.missing.items()):
-            if now - since >= 0.15:   # a single missed read is not a removal
+            moved = any(uid == key[1] for _, uid in found)
+            if moved or now - since >= GONE_AFTER:
                 del self.missing[key]
                 self.present.discard(key)
                 self.intent("tag_removed", *key)
-        if self.missing:
-            self.next_scan = now + 0.16
+        if self.missing or self.guests:
+            self.next_scan = now + 0.2
 
     # Effects are generators that start fades and yield how long to wait.
     def chase(self, pad, colour, step, laps, job, direction):
@@ -202,6 +234,16 @@ class Watcher:
             print(f"acting on the tag failed: {job.exception()!r}", file=sys.stderr, flush=True)
         return job.exception() is None
 
+    def catch_up(self, skipped):
+        """Too much happened at once: finish the actions and go straight to the final colours."""
+        for kind, pad, _, job in skipped:
+            while not job.done():
+                yield 0.1
+            if self.succeeded(job) and kind == "tag_placed":
+                self.green.add(pad)
+        self.green &= {p for p, _ in self.present}
+        yield 0
+
     def placed(self, pad, new, job):
         colour = GOLD if new else BLUE
         if new:
@@ -216,7 +258,7 @@ class Watcher:
             self.lights.fade(pad, BLUE, 0.4)
             yield 0.4
         yield from self.chase(pad, colour, 0.13 if new else 0.2, 3 if new else 2, job, 1)
-        if self.succeeded(job):
+        if self.succeeded(job) and any(p == pad for p, _ in self.present):
             self.green.add(pad)
         self.lights.fade(pad, self.rest(pad), 0.6)
         yield 0.8
@@ -236,15 +278,19 @@ class Watcher:
         """One pass: read the base, advance the effect, draw a frame."""
         now = time.monotonic()
         busy = bool(self.effect or self.queue or self.lights.fades)
-        if self.link.changed or now >= self.next_scan and (not busy or self.missing or self.next_scan == 0):
+        if self.link.changed or now >= self.next_scan and (not busy or self.missing or self.guests):
             self.check_tags()
         if not self.effect and self.queue:
-            self.effect, self.wake = self.queue.popleft(), 0.0
+            self.effect, self.wake = self.next_effect(), 0.0
         if self.effect and time.monotonic() >= self.wake:
             try:
                 self.wake = time.monotonic() + next(self.effect)
             except StopIteration:
                 self.effect = None
+        if not self.effect and not self.queue:
+            for p in RING:            # settle any pad whose resting colour has changed
+                if self.lights.target.get(p) != self.rest(p):
+                    self.lights.fade(p, self.rest(p), 0.9)
         self.lights.frame()
         busy = bool(self.effect or self.queue or self.lights.fades)
         wait = FRAME - (time.monotonic() - now) if busy else self.next_scan - time.monotonic()

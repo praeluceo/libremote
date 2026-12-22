@@ -29,10 +29,17 @@ Keeps the base dimly lit and reacts to tags. Every change is a fade.
 | A known tag is placed | Its pad goes full blue, a blue chase runs, then the pad turns green |
 | A never-seen tag is placed | All pads swell gold, a faster gold chase runs, then the pad turns green |
 | A tag is removed | Its pad goes red, a red chase runs the other way, then the pads settle |
+| A phone or random-ID card is placed | Its pad glows soft violet; nothing is logged |
 
 A pad stays green while its tag is on it, and only turns green once `act()` has succeeded. For now `act()` logs to SQLite
 (`~/libremote/data/tags.db`): `tags` has one row per tag (`uid` is the primary key), `reads` has one row per placement with
 `placed_at` and `removed_at` (UTC). Put new behaviour in `act()`. Each intent is also a JSON line on stdout.
+
+Two things the hardware does that the watcher allows for:
+
+- Phones make up a new ID (`08xxxxxx`) for every read, so they cannot be used as a tag. Use NFC stickers or cards with a
+  fixed ID.
+- The base loses sight of a resting tag for about 0.7 s now and then, so a tag counts as removed only after 1.2 s.
 
 Install on the robot, after the udev rule and with the files in `/home/pollen/libremote`:
 

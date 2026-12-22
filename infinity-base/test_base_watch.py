@@ -83,6 +83,48 @@ class WatchTest(unittest.TestCase):
         self.settle((3, "cc"))
         self.assertEqual(self.rows("SELECT count(*) FROM reads"), [(1,)])
 
+    def run_for(self, seconds, each=lambda t: None):
+        t0 = time.monotonic()
+        while (t := time.monotonic() - t0) < seconds:
+            each(t)
+            self.w.step()
+
+    def test_brief_dropout_is_not_a_removal(self):
+        a = (1, "aa")
+        self.settle(a)
+        self.link.sent = []
+        def each(t):
+            on = set() if 0.2 < t < 0.95 else {a}
+            if on != self.link.on:
+                self.link.on, self.link.changed = on, True
+        self.run_for(2, each)
+        self.assertEqual(self.link.sent, [])
+        self.assertEqual(self.rows("SELECT count(*), count(removed_at) FROM reads"), [(1, 0)])
+
+    def test_phone_is_calm_and_not_logged(self):
+        self.settle()
+        self.link.sent = []
+        def each(t):
+            n = int(t / 0.35)
+            on = {(p, f"08{n:06x}000000") for p in (1, 3)} if n % 2 == 0 else set()
+            if on != self.link.on:
+                self.link.on, self.link.changed = on, True
+        self.run_for(4, each)
+        self.assertEqual({c for _, rgb in self.link.sent if (c := dominant(rgb))}, set())
+        self.assertEqual([self.w.lights.now[p] for p in (1, 2, 3)], [bw.VIOLET, bw.TEAL, bw.VIOLET])
+        self.settle()
+        self.run_for(2.5)
+        self.assertEqual(set(self.w.lights.now.values()), {bw.TEAL})
+        self.assertEqual(self.rows("SELECT count(*) FROM tags"), [(0,)])
+
+    def test_flood_catches_up_quickly(self):
+        self.settle(*[(p, f"{p}{i}") for p in (1, 2, 3) for i in range(5)])
+        t = time.monotonic()
+        self.settle()
+        self.assertLess(time.monotonic() - t, 6)
+        self.assertEqual(set(self.w.lights.now.values()), {bw.TEAL})
+        self.assertEqual(self.rows("SELECT count(*), count(removed_at) FROM reads"), [(15, 15)])
+
     def test_failed_action_is_not_green(self):
         real, bw.act = bw.act, lambda intent: 1 / 0
         try:

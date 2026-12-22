@@ -61,3 +61,7 @@ Ronald: "the Infinity base only has LEDs under each of its 3 readers, correct?"
 Ronald: "the audio board is likely not visible from the exterior of the robot unfortunately"
 
 Result: PyTorch swapped for its CPU-only build and the NVIDIA packages removed, freeing about 3.6 GB. The robot is a Raspberry Pi CM4 with no AI accelerator.
+
+Ronald: "Well, putting my phone on the infinity base made the lights go into full Christmas tree mode, something went wrong"
+
+Result: phones report a new random ID on every read, so each read looked like a new tag. They now get a calm violet glow and are not logged. Also fixed false removals (the base drops a resting tag for ~0.7 s) and a backlog of queued light effects.
