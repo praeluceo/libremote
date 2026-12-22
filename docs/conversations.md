@@ -47,3 +47,9 @@ Ronald: "I want the base to have a persistent dim light, let's go with teal. Whe
 Ronald: "If it's a new tag, the pattern or color can be different from an already seen tag."
 
 Result: infinity-base/base_watch.py plus a systemd service. New tags get a gold swell and chase; a pad stays green while its tag is on it.
+
+Ronald: "Check that the installed apps don't depend on the uv cache on the robot, then clear it."
+
+Ronald: "was the package cache something we pushed to it? Is it the result of compiling on the Reachy? If so, let's practice better hygiene so we build on one of our worker containers, and push finished collateral to the robot."
+
+Result: cache cleared, apps unchanged. It came from the robot's own app installer, not from this project. Rule adopted: build off the robot, push finished artifacts.

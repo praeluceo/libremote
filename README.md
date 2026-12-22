@@ -26,3 +26,8 @@ software. Keep it off the open internet.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Building for the robot
+
+Do not build on the robot: its disk is small (14 GB). Build elsewhere for Linux aarch64 and copy the finished files over.
+If you must install Python packages on it, use `uv pip install --no-cache`.
