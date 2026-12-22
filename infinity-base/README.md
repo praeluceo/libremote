@@ -18,3 +18,30 @@ python3 infinity_base.py tags        # which pad, slot and UID for each tag on t
 ```
 
 The base answers each command with a packet starting `aa`, echoing the sequence number (checked on the robot, 2026-12-15).
+
+## The watcher: `base_watch.py`
+
+Keeps the base dimly lit and reacts to tags. Every change is a fade.
+
+| What happens | What the base does |
+|---|---|
+| Nothing | All pads glow dim teal |
+| A known tag is placed | Its pad goes full blue, a blue chase runs, then the pad turns green |
+| A never-seen tag is placed | All pads swell gold, a faster gold chase runs, then the pad turns green |
+| A tag is removed | Its pad goes red, a red chase runs the other way, then the pads settle |
+
+A pad stays green while its tag is on it, and only turns green once `act()` has succeeded. For now `act()` logs to SQLite
+(`~/libremote/data/tags.db`): `tags` has one row per tag (`uid` is the primary key), `reads` has one row per placement with
+`placed_at` and `removed_at` (UTC). Put new behaviour in `act()`. Each intent is also a JSON line on stdout.
+
+Install on the robot, after the udev rule and with the files in `/home/pollen/libremote`:
+
+```
+sudo install -m 644 libremote-base.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now libremote-base
+journalctl -u libremote-base -f -o cat     # watch the intents
+python3 base_watch.py --history            # print the log
+```
+
+Only one program can use the base at a time: stop the service before using `infinity_base.py`.
+Tests need no hardware: `python3 -m unittest test_base_watch`.

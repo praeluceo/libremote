@@ -6,7 +6,7 @@ then zero padding. Commands: 0x80 activate, 0x90 set colour, 0x92 fade, 0x93 fla
 Replies start 0xAA (length, sequence, payload, checksum). Unsolicited 0xAB packets report a tag placed or removed.
 Pads: 1 = centre, 2 = left, 3 = right, 0 = all three (sent as three commands).
 """
-import argparse, glob, os, select, sys, time
+import argparse, fcntl, glob, os, select, sys, time
 
 VID, PID = "0E6F", "0129"
 PADS = {"all": 0, "center": 1, "centre": 1, "left": 2, "right": 3}
@@ -25,13 +25,20 @@ def find_device():
 class Base:
     def __init__(self, dev):
         self.fd = os.open(dev, os.O_RDWR)
+        try:  # two programs talking at once would take each other's replies
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("The base is in use (is libremote-base.service running?).")
         self.seq = 0
 
-    def send(self, cmd, payload=b""):
+    def write(self, cmd, payload=b""):
         self.seq = (self.seq + 1) & 0xFF
         body = bytes([0xFF, len(payload) + 2, cmd, self.seq]) + bytes(payload)
         pkt = body + bytes([sum(body) & 0xFF])
         os.write(self.fd, pkt.ljust(32, b"\0"))
+
+    def send(self, cmd, payload=b""):
+        self.write(cmd, payload)
         time.sleep(0.02)
 
     def reply(self, seq, timeout=1.0):

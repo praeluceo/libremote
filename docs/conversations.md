@@ -41,3 +41,9 @@ Result: added a `tags` command; the base reports one tag on the right pad, UID 0
 Ronald: "can the Reachy see the 3 tags on the Infinity stand now?"
 
 Result: yes after a fix. The tag list is byte pairs (pad<<4|index, flags) and the base needs ~1.5 s after activation to detect tags; the first version read only one.
+
+Ronald: "I want the base to have a persistent dim light, let's go with teal. When a tag is placed, that fires an intent our script can monitor for. So that tag position brightens to full and lights up blue, a chase runs around the board, and then when that tag has been acted on it turns green. For now, acting on is just logging its value in a sqlite database and a timestamp with the tag being the unique primary key so no duplicate tags get added, but duplicate reads do. Then, if a tag is removed, the chase runs the opposite direction as red, and that position lights up red. All "on" and "off" sequences are a fade, not a harsh binary toggle. The base then returns to quiescence at its dim teal color."
+
+Ronald: "If it's a new tag, the pattern or color can be different from an already seen tag."
+
+Result: infinity-base/base_watch.py plus a systemd service. New tags get a gold swell and chase; a pad stays green while its tag is on it.

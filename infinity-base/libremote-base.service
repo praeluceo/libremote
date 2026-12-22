@@ -1,0 +1,13 @@
+[Unit]
+Description=Libremote: Disney Infinity base lights and tag log
+StartLimitIntervalSec=0
+
+[Service]
+User=pollen
+ExecStart=/usr/bin/python3 -u /home/pollen/libremote/base_watch.py
+Restart=always
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
