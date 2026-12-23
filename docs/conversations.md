@@ -65,3 +65,9 @@ Result: PyTorch swapped for its CPU-only build and the NVIDIA packages removed, 
 Ronald: "Well, putting my phone on the infinity base made the lights go into full Christmas tree mode, something went wrong"
 
 Result: phones report a new random ID on every read, so each read looked like a new tag. They now get a calm violet glow and are not logged. Also fixed false removals (the base drops a resting tag for ~0.7 s) and a backlog of queued light effects.
+
+## 2026-12-23
+
+Ronald: "Clean up the tag log: remove the phone's random IDs and merge the false repeat reads."
+
+Result: 61 random IDs removed and 67 false repeats merged; 8 tags and 17 reads remain. A backup was kept on the robot.
