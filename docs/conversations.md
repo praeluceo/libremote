@@ -81,3 +81,5 @@ Result: not with this base. It can only write four 16-byte blocks on Disney Infi
 Ronald: "How about the stock Reachy NFC hat? That's what the software you're looking at is for, I just ordered one: https://store.pollen-robotics.com/products/reachy-mini-accessory-pack?variant=57714181865846 https://huggingface.co/docs/reachy_mini/en/accessories/nfc_hats"
 
 Result: a good fit for tags. Flashing e-ink displays is possible in principle through the driver's raw transceive function, but needs our own code, and antenna power is unproven.
+
+Ronald: "I have a few sizes, from 1.25\" to 7\"" (the NFC e-ink displays)
