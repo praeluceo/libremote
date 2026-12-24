@@ -77,3 +77,7 @@ Result: 61 random IDs removed and 67 false repeats merged; 8 tags and 17 reads r
 Ronald: "Can the Infinity base write nfc tags as well? For instance, I have some nfc programmable eink displays with no battery. Could this stand flash those with an image?"
 
 Result: not with this base. It can only write four 16-byte blocks on Disney Infinity figures; the displays need a general NFC reader or a phone.
+
+Ronald: "How about the stock Reachy NFC hat? That's what the software you're looking at is for, I just ordered one: https://store.pollen-robotics.com/products/reachy-mini-accessory-pack?variant=57714181865846 https://huggingface.co/docs/reachy_mini/en/accessories/nfc_hats"
+
+Result: a good fit for tags. Flashing e-ink displays is possible in principle through the driver's raw transceive function, but needs our own code, and antenna power is unproven.
