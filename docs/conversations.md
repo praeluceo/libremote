@@ -71,3 +71,9 @@ Result: phones report a new random ID on every read, so each read looked like a 
 Ronald: "Clean up the tag log: remove the phone's random IDs and merge the false repeat reads."
 
 Result: 61 random IDs removed and 67 false repeats merged; 8 tags and 17 reads remain. A backup was kept on the robot.
+
+## 2026-12-24
+
+Ronald: "Can the Infinity base write nfc tags as well? For instance, I have some nfc programmable eink displays with no battery. Could this stand flash those with an image?"
+
+Result: not with this base. It can only write four 16-byte blocks on Disney Infinity figures; the displays need a general NFC reader or a phone.
